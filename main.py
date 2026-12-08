@@ -1,46 +1,37 @@
-"""One-Line Memecoin Pitch: SnoozeCoin.
+#!/usr/bin/env python3
+"""SnoozeCoin: a one-line memecoin pitch for make.fun.
 
-Invented memecoin, pitched with a completely straight face in one
-sentence: SnoozeCoin lets you snooze your losses the way an alarm
-clock lets you snooze waking up — nine more minutes, forever. The
-name and the pitch need each other: the snooze button is the whole
-product, and the promise is delivered like a real feature.
+The pitch plays on the snooze button: every trader knows the urge to
+put off facing a red portfolio for "just nine more minutes", so the coin
+promises exactly that delay, forever. One sentence is the whole entry,
+which is why the script writes it verbatim and verifies it byte for byte.
 
-This program writes exactly that one sentence to
-/output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt when set).
-Pure standard library, deterministic, no network, no input, no
-trailing newline. It refuses to write anything but a valid entry:
-it checks the length itself (the gate wants 1-160 characters) and
-re-reads the file to prove the bytes match what it meant to write.
+Writes exactly one sentence to entry.txt in the output directory, with
+no trailing newline, then reads the file back and verifies the written
+bytes match the intended sentence before exiting 0.
 """
 
 import os
+import sys
 
-PITCH = (
-    "SnoozeCoin: the coin that lets you snooze your losses "
-    "for nine more minutes, forever."
-)
+ENTRY = "SnoozeCoin: the coin that lets you snooze your losses for nine more minutes, forever."
 
 
-def main() -> None:
-    if not 1 <= len(PITCH) <= 160:
-        raise SystemExit(
-            "pitch must be 1-160 characters, got %d" % len(PITCH)
-        )
-    if PITCH != PITCH.strip() or "\n" in PITCH:
-        raise SystemExit(
-            "pitch must be a single line with no surrounding whitespace"
-        )
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    path = os.path.join(out_dir, "entry.txt")
-    data = PITCH.encode("utf-8")
+def main() -> int:
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, "entry.txt")
+    data = ENTRY.encode("utf-8")
     with open(path, "wb") as f:
         f.write(data)
     with open(path, "rb") as f:
         written = f.read()
     if written != data:
-        raise SystemExit("verification failed: entry.txt does not match")
+        print("verification failed: entry.txt bytes do not match the intended sentence", file=sys.stderr)
+        return 1
+    print("wrote %d bytes to %s" % (len(data), path))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
